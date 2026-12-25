@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect to your station - Hack the Plant</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">Hack the Plant</a>
+  <nav aria-label="Pages">
+    <a href="index.html">Setup</a>
+    <a href="connect.html" aria-current="page">Connect</a>
+    <a href="modbus.html">Modbus in 2 minutes</a>
+    <a href="challenges.html">Challenges</a>
+    <a href="troubleshooting.html">Troubleshooting</a>
+  </nav>
+</header>
+<main>
+<noscript><p class="note">JavaScript is off, so commands for every system are shown and flags cannot be checked.</p></noscript>
+<h1>Connect to your station</h1>
+<p class="lead">Do this once you have a seat.</p>
+<div class="picker" role="group" aria-label="Your computer">
+  <span>Your computer</span>
+  <button type="button" data-pick="os" data-value="windows">Windows</button>
+  <button type="button" data-pick="os" data-value="macos">macOS</button>
+  <button type="button" data-pick="os" data-value="linux">Linux</button>
+</div>
+<div class="picker" role="group" aria-label="Your station">
+  <span>Your station</span>
+  <button type="button" data-pick="station" data-value="1">Station 1</button>
+  <button type="button" data-pick="station" data-value="2">Station 2</button>
+  <span>IP: <b class="station-ip"></b></span>
+</div>
+<p class="need-station note">Pick your station to fill its IP into the commands. The number is on the label.</p>
+
+<h2>1. Join the event WiFi</h2>
+<p>Ask at the booth for the network name and password. Turn off any VPN first. Your laptop may warn that there is no internet. That is expected, so stay connected.</p>
+
+<h2>2. Open the booth copy of this site</h2>
+<p>The public site will not load on the event WiFi. Use this address instead, and pick your station again there:</p>
+<p><a href="http://192.168.1.10:8080">http://192.168.1.10:8080</a></p>
+
+<h2>3. Test the connection</h2>
+<div data-os="windows"><div class="cmd" data-cmd="ping {ip}"><code>ping {ip}</code></div></div>
+<div data-os="macos linux"><div class="cmd" data-cmd="ping -c 4 {ip}"><code>ping -c 4 {ip}</code></div></div>
+<p>You should get replies. If not, see <a href="troubleshooting.html">Troubleshooting</a>.</p>
+<p>The light on your station should be solid green. If it is not, ask a volunteer to reset it.</p>
+<p><a class="next" href="modbus.html">Next: Modbus in 2 minutes</a></p>
+</main>
+</body>
+</html>

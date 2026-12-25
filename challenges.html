@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Challenges - Hack the Plant</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="sha256.js" defer></script>
+<script src="flags.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">Hack the Plant</a>
+  <nav aria-label="Pages">
+    <a href="index.html">Setup</a>
+    <a href="connect.html">Connect</a>
+    <a href="modbus.html">Modbus in 2 minutes</a>
+    <a href="challenges.html" aria-current="page">Challenges</a>
+    <a href="troubleshooting.html">Troubleshooting</a>
+  </nav>
+</header>
+<main>
+<noscript><p class="note">JavaScript is off, so commands for every system are shown and flags cannot be checked.</p></noscript>
+<h1>Challenges</h1>
+<p class="lead">Three challenges, 10 to 15 minutes. Attack only the station you are sitting at, and leave other players' laptops alone.</p>
+<div class="picker" role="group" aria-label="Your computer">
+  <span>Your computer</span>
+  <button type="button" data-pick="os" data-value="windows">Windows</button>
+  <button type="button" data-pick="os" data-value="macos">macOS</button>
+  <button type="button" data-pick="os" data-value="linux">Linux</button>
+</div>
+<div class="picker" role="group" aria-label="Your station">
+  <span>Your station</span>
+  <button type="button" data-pick="station" data-value="1">Station 1</button>
+  <button type="button" data-pick="station" data-value="2">Station 2</button>
+  <span>IP: <b class="station-ip"></b></span>
+</div>
+<p class="need-station note">Pick your station to fill its IP into the commands. The number is on the label.</p>
+<p><button type="button" id="start-run" class="button">Start my timer</button><span id="run-note" hidden>Your timer is running.</span></p>
+<section class="challenge" id="recon">
+<h2>1. Find the service</h2>
+<p>Your station has one network service open. Which port is it on?</p>
+<div data-os="macos linux"><div class="cmd" data-cmd="nmap -Pn -p 1-1024 {ip}"><code>nmap -Pn -p 1-1024 {ip}</code></div></div>
+<div data-os="windows"><div class="cmd" data-cmd="nmap -Pn -p 1-1024 {ip}"><code>nmap -Pn -p 1-1024 {ip}</code></div><p>No Nmap? Use this instead:</p><div class="cmd" data-cmd="{py} plant.py {ip} scan"><code>{py} plant.py {ip} scan</code></div></div>
+<details><summary>Hint 1</summary><p>Look for the word <code>open</code>. The number before <code>/tcp</code> is the port.</p></details>
+<form data-flag="recon">
+  <label for="recon-answer">Port number</label>
+  <div class="row"><input id="recon-answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Check</button></div>
+  <p class="result" role="status"></p>
+</form>
+</section>
+<section class="challenge" id="read">
+<h2>2. Read the secret</h2>
+<p>A flag is stored as text in the holding registers. It looks like <code>HTP{...}</code>. Swap in an address and a count:</p>
+<div data-os="macos linux"><div class="cmd" data-cmd="mbpoll -0 -1 -m tcp -a 1 -t 4:hex -r &lt;ADDRESS&gt; -c &lt;COUNT&gt; {ip}"><code>mbpoll -0 -1 -m tcp -a 1 -t 4:hex -r &lt;ADDRESS&gt; -c &lt;COUNT&gt; {ip}</code></div><p>If mbpoll will not run:</p></div>
+<div class="cmd" data-cmd="{py} plant.py {ip} read holding &lt;ADDRESS&gt; &lt;COUNT&gt;"><code>{py} plant.py {ip} read holding &lt;ADDRESS&gt; &lt;COUNT&gt;</code></div>
+<p>An "illegal address" error means that part of the range does not exist.</p>
+<details><summary>Hint 1</summary><p>The setpoints are at holding registers 100 and 110. Whoever built this likes round numbers.</p></details>
+<details><summary>Hint 2</summary><p>Each register holds 2 characters, and the flag is 29 characters long. How many registers is that?</p></details>
+<details><summary>Hint 3</summary><p>Got numbers instead of text? Paste them into the decoder below.</p></details>
+<form data-flag="read">
+  <label for="read-answer">Flag</label>
+  <div class="row"><input id="read-answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Check</button></div>
+  <p class="result" role="status"></p>
+</form>
+</section>
+<section class="challenge" id="write">
+<h2>3. Tamper with the plant</h2>
+<p>Change how the plant runs and set off the alarm. That unlocks a second flag in the holding registers.</p>
+<p>Write to a holding register or a coil:</p>
+<div data-os="macos linux"><div class="cmd" data-cmd="mbpoll -0 -m tcp -a 1 -t 4 -r &lt;ADDRESS&gt; {ip} &lt;VALUE&gt;"><code>mbpoll -0 -m tcp -a 1 -t 4 -r &lt;ADDRESS&gt; {ip} &lt;VALUE&gt;</code></div><div class="cmd" data-cmd="mbpoll -0 -m tcp -a 1 -t 0 -r &lt;ADDRESS&gt; {ip} &lt;0 or 1&gt;"><code>mbpoll -0 -m tcp -a 1 -t 0 -r &lt;ADDRESS&gt; {ip} &lt;0 or 1&gt;</code></div><p>Or with plant.py:</p></div>
+<div class="cmd" data-cmd="{py} plant.py {ip} write holding &lt;ADDRESS&gt; &lt;VALUE&gt;"><code>{py} plant.py {ip} write holding &lt;ADDRESS&gt; &lt;VALUE&gt;</code></div>
+<div class="cmd" data-cmd="{py} plant.py {ip} write coil &lt;ADDRESS&gt; &lt;0 or 1&gt;"><code>{py} plant.py {ip} write coil &lt;ADDRESS&gt; &lt;0 or 1&gt;</code></div>
+<details><summary>Hint 1</summary><p>The tank on the <a href="modbus.html">Modbus page</a> uses the same addresses as your station. What can you write to there?</p></details>
+<details><summary>Hint 2</summary><p>Red light and noise? It worked. The new flag is not far past the first one.</p></details>
+<form data-flag="write">
+  <label for="write-answer">Flag</label>
+  <div class="row"><input id="write-answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Check</button></div>
+  <p class="result" role="status"></p>
+</form>
+</section>
+<section id="finish" hidden>
+<h2>Plant hacked</h2>
+<p id="finish-time"></p>
+<p>Show this to a volunteer. Then stop any tool that is still running, so the next player can use the station.</p>
+<p>What you just did works because Modbus has no login or encryption. Real plants defend against it by keeping controllers on separate networks and watching for unexpected writes.</p>
+</section>
+<section>
+<h2>Register decoder</h2>
+<p>Paste only the value lines from your tool.</p>
+<label for="decode-in">Register values, hex or decimal</label>
+<textarea id="decode-in" rows="4" spellcheck="false"></textarea>
+<p>As text: <output id="decode-out" for="decode-in">nothing yet</output></p>
+</section>
+<p><button type="button" id="start-over">Start over</button> clears your answers and timer on this device.</p>
+
+</main>
+</body>
+</html>

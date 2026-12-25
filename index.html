@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your laptop - Hack the Plant</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">Hack the Plant</a>
+  <nav aria-label="Pages">
+    <a href="index.html" aria-current="page">Setup</a>
+    <a href="connect.html">Connect</a>
+    <a href="modbus.html">Modbus in 2 minutes</a>
+    <a href="challenges.html">Challenges</a>
+    <a href="troubleshooting.html">Troubleshooting</a>
+  </nav>
+</header>
+<main>
+<noscript><p class="note">JavaScript is off, so commands for every system are shown and flags cannot be checked.</p></noscript>
+<h1>Set up your laptop</h1>
+<p class="lead">You will attack a small water plant from your own laptop. Do this page now, while you have internet: the event WiFi has none.</p>
+<div class="picker" role="group" aria-label="Your computer">
+  <span>Your computer</span>
+  <button type="button" data-pick="os" data-value="windows">Windows</button>
+  <button type="button" data-pick="os" data-value="macos">macOS</button>
+  <button type="button" data-pick="os" data-value="linux">Linux</button>
+</div>
+
+<h2>1. Install the tools</h2>
+<div data-os="linux">
+<p>On Debian, Ubuntu or Kali:</p>
+<div class="cmd" data-cmd="sudo apt install nmap mbpoll"><code>sudo apt install nmap mbpoll</code></div>
+</div>
+<div data-os="macos">
+<p>With <a href="https://brew.sh">Homebrew</a>:</p>
+<div class="cmd" data-cmd="brew install nmap mbpoll"><code>brew install nmap mbpoll</code></div>
+</div>
+<div data-os="windows">
+<ol>
+  <li>Install Python 3 from <a href="https://www.python.org/downloads/">python.org</a>. Tick <b>Add python.exe to PATH</b> in the installer.</li>
+  <li>Install Nmap from <a href="https://nmap.org/download.html">nmap.org</a>. Can't install it? Skip it: the next download can scan too.</li>
+</ol>
+</div>
+
+<h2>2. Download plant.py</h2>
+<p><a class="button" href="files/plant.py" download>Download plant.py</a></p>
+<p data-os="windows">This is your Modbus tool. It needs only Python 3.</p>
+<p data-os="macos linux">This is a backup in case mbpoll will not install. It needs only Python 3.</p>
+
+<h2>3. Check that it works</h2>
+<p>Open a terminal<span data-os="windows"> (PowerShell)</span> and go to the folder with plant.py. This is usually:</p>
+<div class="cmd" data-cmd="cd ~/Downloads"><code>cd ~/Downloads</code></div>
+<div class="cmd" data-cmd="{py} plant.py --help"><code>{py} plant.py --help</code></div>
+<p>You should see a list of commands starting with <code>scan</code>.</p>
+<div data-os="macos linux">
+<div class="cmd" data-cmd="mbpoll -V"><code>mbpoll -V</code></div>
+<p>You should see a version number.</p>
+</div>
+<div class="cmd" data-cmd="nmap --version"><code>nmap --version</code></div>
+<p data-os="windows">Not recognised? If you just installed Nmap, close PowerShell and open it again. If you skipped Nmap, that is fine: plant.py can scan too.</p>
+<p>All working? You are ready for a seat. Reading the Modbus page while you queue will save you time.</p>
+<p><a class="next" href="connect.html">Next: Connect</a></p>
+</main>
+</body>
+</html>

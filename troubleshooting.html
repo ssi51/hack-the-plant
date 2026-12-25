@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting - Hack the Plant</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="index.html">Hack the Plant</a>
+  <nav aria-label="Pages">
+    <a href="index.html">Setup</a>
+    <a href="connect.html">Connect</a>
+    <a href="modbus.html">Modbus in 2 minutes</a>
+    <a href="challenges.html">Challenges</a>
+    <a href="troubleshooting.html" aria-current="page">Troubleshooting</a>
+  </nav>
+</header>
+<main>
+<noscript><p class="note">JavaScript is off, so commands for every system are shown and flags cannot be checked.</p></noscript>
+<h1>Troubleshooting</h1>
+<div class="picker" role="group" aria-label="Your computer">
+  <span>Your computer</span>
+  <button type="button" data-pick="os" data-value="windows">Windows</button>
+  <button type="button" data-pick="os" data-value="macos">macOS</button>
+  <button type="button" data-pick="os" data-value="linux">Linux</button>
+</div>
+<div class="picker" role="group" aria-label="Your station">
+  <span>Your station</span>
+  <button type="button" data-pick="station" data-value="1">Station 1</button>
+  <button type="button" data-pick="station" data-value="2">Station 2</button>
+  <span>IP: <b class="station-ip"></b></span>
+</div>
+<p class="need-station note">Pick your station to fill its IP into the commands. The number is on the label.</p>
+<h2>Ping gets no reply</h2>
+<ul>
+  <li>Check that you are on the event WiFi. Laptops often switch back to a network that has internet.</li>
+  <li>Turn off your VPN, including a work or school one that starts by itself.</li>
+  <li>Check that the IP matches the label on your station.</li>
+  <li>Blinking amber light: the station has lost WiFi. Tell a volunteer.</li>
+</ul>
+<h2>"The station closed the connection" or "Connection reset"</h2>
+<p>Each station talks to one player at a time. Check that you picked the right station, then ask a volunteer to reset it. Also run only one Modbus tool at a time: a second one disconnects the first.</p>
+<h2>"Illegal address"</h2>
+<p>Part of the range you asked for does not exist, or you tried to write to something read-only. Try a smaller count.</p>
+<h2>The value looks one address off</h2>
+<p>Your tool counts from 1. Add 1 to the address, or use <code>-0</code> with mbpoll.</p>
+<div data-os="windows">
+<h2>"python" is not recognised, or opens the Microsoft Store</h2>
+<p>Try <code>py</code> instead of <code>python</code>. If that fails, run the Python installer again and tick <b>Add python.exe to PATH</b>.</p>
+<h2>It fails in WSL but Windows can ping the station</h2>
+<p>Run plant.py from PowerShell instead. WSL has its own network, which may not reach the event WiFi.</p>
+</div>
+<div data-os="macos">
+<h2>macOS asks about devices on your local network</h2>
+<p>Choose <b>Allow</b>. If you already refused, turn your terminal on in System Settings &gt; Privacy &amp; Security &gt; Local Network.</p>
+</div>
+<h2>A firewall warning appears</h2>
+<p>You only make outgoing connections, so nothing needs to be let in. On a managed work laptop that blocks them, ask a volunteer.</p>
+<h2>What the station light means</h2>
+<div class="scroll"><table>
+<tr><th>Light</th><th>Meaning</th></tr>
+<tr><td>Solid green</td><td>Healthy</td></tr>
+<tr><td>Blinking red</td><td>Compromised: your attack worked</td></tr>
+<tr><td>Solid amber</td><td>The pump tripped, but not from an attack</td></tr>
+<tr><td>Solid blue</td><td>Connecting to WiFi</td></tr>
+<tr><td>Blinking amber</td><td>No network</td></tr>
+</table></div>
+
+</main>
+</body>
+</html>
