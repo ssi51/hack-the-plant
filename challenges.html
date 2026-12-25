@@ -14,9 +14,9 @@
 <header>
   <a class="brand" href="index.html">Hack the Plant</a>
   <nav aria-label="Pages">
-    <a href="index.html">Setup</a>
+    <a href="index.html">Modbus in 2 minutes</a>
+    <a href="setup.html">Setup</a>
     <a href="connect.html">Connect</a>
-    <a href="modbus.html">Modbus in 2 minutes</a>
     <a href="challenges.html" aria-current="page">Challenges</a>
     <a href="troubleshooting.html">Troubleshooting</a>
   </nav>
@@ -73,7 +73,7 @@
 <div data-os="macos linux"><div class="cmd" data-cmd="mbpoll -0 -m tcp -a 1 -t 4 -r &lt;ADDRESS&gt; {ip} &lt;VALUE&gt;"><code>mbpoll -0 -m tcp -a 1 -t 4 -r &lt;ADDRESS&gt; {ip} &lt;VALUE&gt;</code></div><div class="cmd" data-cmd="mbpoll -0 -m tcp -a 1 -t 0 -r &lt;ADDRESS&gt; {ip} &lt;0 or 1&gt;"><code>mbpoll -0 -m tcp -a 1 -t 0 -r &lt;ADDRESS&gt; {ip} &lt;0 or 1&gt;</code></div><p>Or with plant.py:</p></div>
 <div class="cmd" data-cmd="{py} plant.py {ip} write holding &lt;ADDRESS&gt; &lt;VALUE&gt;"><code>{py} plant.py {ip} write holding &lt;ADDRESS&gt; &lt;VALUE&gt;</code></div>
 <div class="cmd" data-cmd="{py} plant.py {ip} write coil &lt;ADDRESS&gt; &lt;0 or 1&gt;"><code>{py} plant.py {ip} write coil &lt;ADDRESS&gt; &lt;0 or 1&gt;</code></div>
-<details><summary>Hint 1</summary><p>The tank on the <a href="modbus.html">Modbus page</a> uses the same addresses as your station. What can you write to there?</p></details>
+<details><summary>Hint 1</summary><p>The tank on the <a href="index.html">Modbus page</a> uses the same addresses as your station. What can you write to there?</p></details>
 <details><summary>Hint 2</summary><p>Red light and noise? It worked. The new flag is not far past the first one.</p></details>
 <form data-flag="write">
   <label for="write-answer">Flag</label>
@@ -82,7 +82,7 @@
 </form>
 </section>
 <section id="finish" hidden>
-<h2>Plant hacked</h2>
+<h2>Plant compromised</h2>
 <p id="finish-time"></p>
 <p>Show this to a volunteer. Then stop any tool that is still running, so the next player can use the station.</p>
 <p>What you just did works because Modbus has no login or encryption. Real plants defend against it by keeping controllers on separate networks and watching for unexpected writes.</p>

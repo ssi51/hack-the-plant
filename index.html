@@ -3,67 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Set up your laptop - Hack the Plant</title>
+<title>Modbus in 2 minutes - Hack the Plant</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<script src="tank.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <header>
   <a class="brand" href="index.html">Hack the Plant</a>
   <nav aria-label="Pages">
-    <a href="index.html" aria-current="page">Setup</a>
+    <a href="index.html" aria-current="page">Modbus in 2 minutes</a>
+    <a href="setup.html">Setup</a>
     <a href="connect.html">Connect</a>
-    <a href="modbus.html">Modbus in 2 minutes</a>
     <a href="challenges.html">Challenges</a>
     <a href="troubleshooting.html">Troubleshooting</a>
   </nav>
 </header>
 <main>
 <noscript><p class="note">JavaScript is off, so commands for every system are shown and flags cannot be checked.</p></noscript>
-<h1>Set up your laptop</h1>
-<p class="lead">You will attack a small water plant from your own laptop. Do this page now, while you have internet: the event WiFi has none.</p>
-<div class="picker" role="group" aria-label="Your computer">
-  <span>Your computer</span>
-  <button type="button" data-pick="os" data-value="windows">Windows</button>
-  <button type="button" data-pick="os" data-value="macos">macOS</button>
-  <button type="button" data-pick="os" data-value="linux">Linux</button>
-</div>
+<section class="hero">
+<p class="hero-tag">RE:BOOT 2027 · ICS/SCADA Village</p>
+<div class="hero-title">Hack the <b>Plant</b></div>
+<p class="hero-sub">You have an unauthorized terminal onto Water Treatment Unit 01. Its controller speaks Modbus/TCP with no password. Breach the process and trip the alarm.</p>
+<p class="hero-term"><span aria-hidden="true">&gt; </span>session open — no authentication required<span class="cursor" aria-hidden="true"></span></p>
+</section>
+<h1>Modbus in 2 minutes</h1>
+<p class="lead">Modbus is how many industrial controllers share their values. It has no login: anyone who can reach the controller can read it, and often write to it.</p>
 
-<h2>1. Install the tools</h2>
-<div data-os="linux">
-<p>On Debian, Ubuntu or Kali:</p>
-<div class="cmd" data-cmd="sudo apt install nmap mbpoll"><code>sudo apt install nmap mbpoll</code></div>
-</div>
-<div data-os="macos">
-<p>With <a href="https://brew.sh">Homebrew</a>:</p>
-<div class="cmd" data-cmd="brew install nmap mbpoll"><code>brew install nmap mbpoll</code></div>
-</div>
-<div data-os="windows">
-<ol>
-  <li>Install Python 3 from <a href="https://www.python.org/downloads/">python.org</a>. Tick <b>Add python.exe to PATH</b> in the installer.</li>
-  <li>Install Nmap from <a href="https://nmap.org/download.html">nmap.org</a>. Can't install it? Skip it: the next download can scan too.</li>
+<h2>Your mission</h2>
+<p>Water, power and gas plants run on controllers (PLCs) that speak protocols like
+Modbus &mdash; often with no password. Anyone who can reach one can read the process and
+change it. In this village you prove that risk end to end:</p>
+<ol class="mission">
+  <li><b>Find</b> the control service on a live device.</li>
+  <li><b>Read</b> a secret straight out of its registers.</li>
+  <li><b>Tamper</b> with the process and trip a physical alarm.</li>
 </ol>
-</div>
+<p>That is the chain an attacker on an OT network follows &mdash; and what real plants
+defend against by keeping these networks isolated and watching for writes that should
+never happen. First, the two-minute crash course.</p>
 
-<h2>2. Download plant.py</h2>
-<p><a class="button" href="files/plant.py" download>Download plant.py</a></p>
-<p data-os="windows">This is your Modbus tool. It needs only Python 3.</p>
-<p data-os="macos linux">This is a backup in case mbpoll will not install. It needs only Python 3.</p>
+<h2>Four kinds of value</h2>
+<div class="scroll"><table>
+<tr><th>Kind</th><th>Holds</th><th>You can</th><th>In this plant</th></tr>
+<tr><td>Coil</td><td>on or off</td><td>read and write</td><td>valve open or closed</td></tr>
+<tr><td>Discrete input</td><td>on or off</td><td>read</td><td>is the pump running?</td></tr>
+<tr><td>Input register</td><td>0 to 65535</td><td>read</td><td>tank level</td></tr>
+<tr><td>Holding register</td><td>0 to 65535</td><td>read and write</td><td>level where the pump stops</td></tr>
+</table></div>
+<p>Each value has an <b>address</b>. On this site addresses start at 0. Some tools start at 1, so if a value looks wrong, try the next address up.</p>
 
-<h2>3. Check that it works</h2>
-<p>Open a terminal<span data-os="windows"> (PowerShell)</span> and go to the folder with plant.py. This is usually:</p>
-<div class="cmd" data-cmd="cd ~/Downloads"><code>cd ~/Downloads</code></div>
-<div class="cmd" data-cmd="{py} plant.py --help"><code>{py} plant.py --help</code></div>
-<p>You should see a list of commands starting with <code>scan</code>.</p>
-<div data-os="macos linux">
-<div class="cmd" data-cmd="mbpoll -V"><code>mbpoll -V</code></div>
-<p>You should see a version number.</p>
+<h2>Try it on a tank</h2>
+<p>This is a simulation in your browser. It is not your station, and nothing you do here affects one.</p>
+<section id="tank" aria-label="Water tank simulation">
+<svg viewBox="0 0 400 290" role="img" aria-label="A pump fills a tank through a valve, and the tank drains at the bottom">
+  <g class="pipe inlet"><path d="M20 30 H190 V50"/></g>
+  <g class="pipe outlet"><path d="M310 240 H385"/></g>
+  <path id="t-water" class="water"/>
+  <rect class="tank" x="150" y="50" width="160" height="200" rx="3"/>
+  <g class="pump"><circle cx="55" cy="30" r="17"/><path class="blades" d="M55 17 V43 M42 30 H68"/><text x="55" y="66">Pump</text></g>
+  <g class="valve"><path d="M103 19 L127 41 V19 L103 41 Z"/><text x="115" y="66">Valve</text></g>
+  <text x="349" y="262">Drain</text>
+  <g id="t-hi-line" class="setpoint"><path d="M146 0 H314"/><text x="318" y="4">Pump off</text></g>
+  <g id="t-lo-line" class="setpoint"><path d="M146 0 H314"/><text x="318" y="4">Pump on</text></g>
+  <g id="t-alarm" class="alarm-badge" aria-hidden="true"><rect x="193" y="128" width="124" height="36" rx="4"/><text x="255" y="151">ALARM</text></g>
+</svg>
+<div class="controls">
+  <p id="t-state" class="state" role="status"></p>
+  <label>Pump off level, holding register 100: <b id="t-hi-value"></b>
+    <input id="t-hi" type="range" min="0" max="65500" step="500" value="58500"></label>
+  <label>Pump on level, holding register 110: <b id="t-lo-value"></b>
+    <input id="t-lo" type="range" min="0" max="65500" step="500" value="10000"></label>
+  <div class="buttons">
+    <button type="button" id="t-start">Start pump</button>
+    <button type="button" id="t-stop">Stop pump</button>
+    <button type="button" id="t-valve">Close valve</button>
+    <button type="button" id="t-auto">Switch to manual</button>
+    <button type="button" id="t-reset">Reset simulation</button>
+  </div>
+  <p id="t-write" class="last-write">Change something to see the Modbus write it makes.</p>
 </div>
-<div class="cmd" data-cmd="nmap --version"><code>nmap --version</code></div>
-<p data-os="windows">Not recognised? If you just installed Nmap, close PowerShell and open it again. If you skipped Nmap, that is fine: plant.py can scan too.</p>
-<p>All working? You are ready for a seat. Reading the Modbus page while you queue will save you time.</p>
-<p><a class="next" href="connect.html">Next: Connect</a></p>
+<h3>Live registers</h3>
+<p>Every value the plant exposes over Modbus, updating as it runs. These are the same addresses your station uses.</p>
+<div id="t-registers" class="scroll" aria-label="Live Modbus registers"></div>
+</section>
+
+<section id="console" aria-label="Practice command console">
+<h3>Practice console</h3>
+<p class="practice-note" role="note"><b>Practice only.</b> This runs in your browser and never touches a station. There are no flags here: read those on your real station with the same commands.</p>
+<p>Type the plant.py command and watch the registers react. For example <code>read input 120</code> or <code>write holding 100 65500</code>.</p>
+<div id="t-log" class="log" role="log" aria-live="polite"></div>
+<form id="t-console-form">
+  <label class="sr-only" for="t-console">Command</label>
+  <div class="row"><span class="prompt" aria-hidden="true">&gt;</span><input id="t-console" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="read input 120"><button>Run</button></div>
+</form>
+<p class="examples">Tap to try:
+  <button type="button" data-ex="read input 120">read input 120</button>
+  <button type="button" data-ex="read holding 100">read holding 100</button>
+  <button type="button" data-ex="write holding 100 65500">write holding 100 65500</button>
+  <button type="button" data-ex="write coil 120 off">write coil 120 off</button>
+</p>
+</section>
+<p>The simulation runs 4 times faster than the real station, but uses the same addresses.</p>
+<p><a class="next" href="setup.html">Next: Setup</a></p>
 </main>
 </body>
 </html>

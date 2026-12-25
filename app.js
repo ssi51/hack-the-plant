@@ -35,6 +35,25 @@ function copyText(text) {
   return ok ? Promise.resolve() : Promise.reject();
 }
 
+function buildHud() {
+  const header = document.querySelector("header");
+  if (!header || header.querySelector(".hud")) return;
+  const hud = document.createElement("div");
+  hud.className = "hud";
+  hud.innerHTML = '<span class="unit-tag">Unit 01 \u00b7 Water Treatment</span>'
+    + '<span class="indics" aria-hidden="true"><span class="indic ok">SYS</span><span class="indic ok">NET</span><span class="indic warn">LINK</span></span>'
+    + '<span class="obj" id="hud-obj" aria-label="Objectives complete">OBJ <b id="hud-count">0/3</b><span class="lamps" aria-hidden="true"><i></i><i></i><i></i></span></span>';
+  header.append(hud);
+}
+function updateHud() {
+  const count = document.getElementById("hud-count");
+  if (!count) return;
+  const solved = state.solved[state.station] || {};
+  const done = CHALLENGES.filter((n) => solved[n]).length;
+  count.textContent = done + "/3";
+  document.querySelectorAll("#hud-obj .lamps i").forEach((lamp, i) => { lamp.className = i < done ? "on" : ""; });
+}
+
 function render() {
   const ip = state.station ? state.ip || STATION_IPS[state.station] : "";
   document.querySelectorAll("[data-os]").forEach((el) => { el.hidden = !el.dataset.os.split(" ").includes(state.os); });
@@ -49,6 +68,7 @@ function render() {
   document.querySelectorAll(".need-station").forEach((el) => { el.hidden = !!ip; });
   document.querySelectorAll(".station-ip").forEach((el) => { el.textContent = ip || "pick a station first"; });
   renderChallenges();
+  updateHud();
 }
 
 const solvedHere = () => state.solved[state.station] || {};
@@ -57,9 +77,19 @@ function renderChallenges() {
   const finish = document.getElementById("finish");
   if (!finish) return;
   const solved = solvedHere();
+  const PILL = { complete: "Complete", locked: "Locked", active: "Active", ready: "Ready" };
   for (const name of CHALLENGES) {
-    document.getElementById(name).classList.toggle("solved", !!solved[name]);
+    const card = document.getElementById(name);
+    card.classList.toggle("solved", !!solved[name]);
     if (solved[name]) document.querySelector(`#${name} .result`).textContent = "Correct.";
+    let pill = card.querySelector(".pill");
+    if (!pill) {
+      pill = document.createElement("span");
+      card.querySelector("h2").append(" ", pill);
+    }
+    const status = solved[name] ? "complete" : !state.station ? "locked" : state.start ? "active" : "ready";
+    pill.className = "pill " + status;
+    pill.textContent = PILL[status];
   }
   document.getElementById("start-run").hidden = !!state.start;
   document.getElementById("run-note").hidden = !state.start;
@@ -100,6 +130,7 @@ function decodeRegisters(text) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  buildHud();
   document.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => {
     if (b.dataset.pick === "station" && state.station !== b.dataset.value) {
       state.start = state.end = 0;
